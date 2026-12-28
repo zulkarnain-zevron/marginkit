@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarginKit Embed Widget</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    input[type="range"] { accent-color: var(--accent, #059669); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 p-3 sm:p-5">
+  <div id="widget-root" class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- Header -->
+    <div id="widget-header" class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <div>
+        <span id="widget-brand" class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Interactive Calculator</span>
+        <h1 id="widget-title" class="text-lg font-bold text-slate-900 mt-0.5">Loading...</h1>
+      </div>
+      <button id="reset-btn" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition">
+        Reset
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+      <div id="inputs-container" class="md:col-span-6 p-5 space-y-4"></div>
+
+      <div class="md:col-span-6 p-5 bg-slate-50/60 flex flex-col justify-between space-y-4">
+        <div>
+          <div id="primary-card" class="rounded-xl p-4 text-white shadow-sm" style="background: var(--accent, #059669);">
+            <div id="primary-label" class="text-xs font-medium uppercase tracking-wider opacity-90"></div>
+            <div id="primary-value" class="text-3xl font-bold mt-1"></div>
+            <div id="primary-subtext" class="text-xs opacity-85 mt-1"></div>
+          </div>
+
+          <div id="metrics-grid" class="grid grid-cols-2 gap-2.5 mt-3"></div>
+        </div>
+
+        <div id="insight-box" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-xl p-3 leading-relaxed"></div>
+      </div>
+    </div>
+
+    <!-- Footer (hidden when whitelabel=1) -->
+    <div id="powered-by" class="px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+      <span>Instant profit modeling</span>
+      <a href="https://marginkit.io" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-700 hover:text-emerald-800">
+        Powered by MarginKit →
+      </a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { CALCULATORS, parseValuesFromSearch, getDefaultValues } from './calculators.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const calcId = CALCULATORS[params.get('calc')] ? params.get('calc') : 'freelance';
+    const calc = CALCULATORS[calcId];
+
+    const isWhiteLabel = params.get('whitelabel') === '1';
+    const customBrand = params.get('brand');
+    const customAccent = params.get('accent');
+
+    if (customAccent && /^#[0-9a-fA-F]{6}$/.test(customAccent)) {
+      document.documentElement.style.setProperty('--accent', customAccent);
+      document.getElementById('widget-brand').style.color = customAccent;
+    }
+    if (customBrand) {
+      document.getElementById('widget-brand').textContent = customBrand;
+    }
+    if (isWhiteLabel) {
+      document.getElementById('powered-by').classList.add('hidden');
+    }
+
+    document.getElementById('widget-title').textContent = calc.name;
+
+    let state = parseValuesFromSearch(calcId, params);
+    const inputsContainer = document.getElementById('inputs-container');
+
+    function renderInputs() {
+      inputsContainer.innerHTML = '';
+      for (const input of calc.inputs) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'space-y-1.5';
+
+        const labelRow = document.createElement('div');
+        labelRow.className = 'flex items-center justify-between gap-2';
+
+        const label = document.createElement('label');
+        label.className = 'text-xs font-semibold text-slate-700';
+        label.textContent = input.label;
+        labelRow.appendChild(label);
+
+        if (input.type === 'range') {
+          const badge = document.createElement('span');
+          badge.id = `val-${input.key}`;
+          badge.className = 'text-xs font-semibold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md';
+          badge.textContent = `${state[input.key]}${input.suffix || ''}`;
+          labelRow.appendChild(badge);
+        }
+
+        wrapper.appendChild(labelRow);
+
+        const el = document.createElement('input');
+        el.type = input.type;
+        el.min = input.min;
+        el.max = input.max;
+        el.step = input.step;
+        el.value = state[input.key];
+        el.className =
+          input.type === 'range'
+            ? 'w-full h-2 bg-slate-200 rounded-lg cursor-pointer'
+            : 'w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500';
+
+        el.addEventListener('input', (e) => {
+          state[input.key] = Number(e.target.value);
+          if (input.type === 'range') {
+            document.getElementById(`val-${input.key}`).textContent = `${state[input.key]}${input.suffix || ''}`;
+          }
+          renderResults();
+        });
+
+        wrapper.appendChild(el);
+        inputsContainer.appendChild(wrapper);
+      }
+    }
+
+    function renderResults() {
+      const res = calc.compute(state);
+      document.getElementById('primary-label').textContent = res.primary.label;
+      document.getElementById('primary-value').textContent = res.primary.value;
+      document.getElementById('primary-subtext').textContent = res.primary.subtext;
+
+      document.getElementById('metrics-grid').innerHTML = res.metrics
+        .map(
+          (m) => `
+          <div class="bg-white border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] font-medium text-slate-500">${m.label}</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">${m.value}</div>
+          </div>`
+        )
+        .join('');
+
+      document.getElementById('insight-box').textContent = res.insight;
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      state = getDefaultValues(calcId);
+      renderInputs();
+      renderResults();
+    });
+
+    renderInputs();
+    renderResults();
+  </script>
+</body>
+</html>
