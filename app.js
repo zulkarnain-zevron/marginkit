@@ -373,11 +373,38 @@ function renderSavedScenarios() {
   }
 }
 
+function updatePrintHeader() {
+  const company = isPro
+    ? document.getElementById('proposal-company-input')?.value.trim()
+    : '';
+  const client = isPro
+    ? document.getElementById('proposal-client-input')?.value.trim()
+    : '';
+  const companyEl = document.getElementById('print-company-name');
+  const clientEl = document.getElementById('print-client-name');
+  const dateEl = document.getElementById('print-report-date');
+  if (companyEl) companyEl.textContent = company || 'MarginKit Financial Report';
+  if (clientEl) {
+    clientEl.textContent = client
+      ? `Prepared for ${client}`
+      : 'Generated at marginkit-zeta.vercel.app';
+  }
+  if (dateEl) dateEl.textContent = new Date().toLocaleDateString();
+}
+
 function exportCsv() {
   const calc = CALCULATORS[activeCalcId];
   const res = calc.compute(values, currency);
+  const company = isPro
+    ? document.getElementById('proposal-company-input')?.value.trim()
+    : '';
+  const client = isPro
+    ? document.getElementById('proposal-client-input')?.value.trim()
+    : '';
   const rows = [
-    ['MarginKit Report', calc.name],
+    ['Prepared By', company || 'MarginKit (marginkit-zeta.vercel.app)'],
+    ...(client ? [['Prepared For', client]] : []),
+    ['Report Type', calc.name],
     ['Currency', currency],
     ['Date', new Date().toISOString().slice(0, 10)],
     [],
@@ -490,7 +517,22 @@ document.getElementById('save-scenario-btn').addEventListener('click', () => {
 document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
 
 document.getElementById('print-pdf-btn').addEventListener('click', () => {
+  updatePrintHeader();
   window.print();
+});
+
+['proposal-company-input', 'proposal-client-input'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    if (!isPro) {
+      el.value = '';
+      openProModal();
+      showToast('Unlock Pro (S$19) to add branded client headers to PDF & CSV reports!');
+      return;
+    }
+    updatePrintHeader();
+  });
 });
 
 document.getElementById('copy-embed-btn').addEventListener('click', async () => {

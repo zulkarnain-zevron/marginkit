@@ -123,6 +123,15 @@
           </div>
         </div>
 
+        <!-- Print-Only Branded Proposal Header -->
+        <div id="print-proposal-header" class="hidden print:flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
+          <div>
+            <div id="print-company-name" class="text-lg font-extrabold text-slate-900">MarginKit Financial Report</div>
+            <div id="print-client-name" class="text-xs text-slate-500 mt-0.5">Generated at marginkit-zeta.vercel.app</div>
+          </div>
+          <div id="print-report-date" class="text-xs font-medium text-slate-500"></div>
+        </div>
+
         <!-- One-Click Business Presets -->
         <div class="no-print px-6 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-500 mr-1">Quick presets:</span>
@@ -158,6 +167,18 @@
               <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 text-sm text-amber-950">
                 <span class="font-semibold">Insight: </span>
                 <span id="res-insight"></span>
+              </div>
+            </div>
+
+            <!-- Client Proposal Branding (Pro) -->
+            <div class="no-print bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">Branded Client Proposal Header <span class="text-emerald-600">(Pro)</span></span>
+                <span class="text-[11px] text-slate-400">Appears on PDF &amp; CSV exports</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="proposal-company-input" type="text" placeholder="Your Company / Studio Name" class="px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="proposal-client-input" type="text" placeholder="Prepared For (Client Name)" class="px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
             </div>
 
@@ -331,9 +352,10 @@
             </div>
             <ul class="space-y-2.5 text-sm text-slate-300">
               <li>✓ Everything in Free</li>
+              <li>✓ <strong class="text-white">Branded Client PDF &amp; CSV proposals</strong> (your company + client name)</li>
               <li>✓ <strong class="text-white">White-label embeds</strong> (removes MarginKit badge)</li>
               <li>✓ <strong class="text-white">Custom brand title &amp; accent color</strong> on embeds</li>
-              <li>✓ <strong class="text-white">Unlimited saved scenarios</strong> in your browser</li>
+              <li>✓ <strong class="text-white">Unlimited saved scenarios</strong> &amp; side-by-side comparisons</li>
               <li>✓ Commercial rights to embed on client &amp; blog sites</li>
             </ul>
           </div>
@@ -372,7 +394,7 @@
           <span>S$19.00 SGD</span>
         </div>
         <p class="text-xs text-slate-500">
-          Instant lifetime access to white-label embeds, custom brand colors, and unlimited saved scenarios.
+          Instant lifetime access to Branded Client PDF/CSV Proposals, white-label embeds, custom brand colors, and unlimited saved scenarios.
         </p>
       </div>
 
