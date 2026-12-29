@@ -415,6 +415,244 @@ export const CALCULATORS = {
       };
     },
   },
+
+  tiktok: {
+    id: 'tiktok',
+    slug: 'tiktok-shop-margin',
+    category: 'E-Commerce',
+    name: 'TikTok Shop Profit & Fee',
+    shortName: 'TikTok Shop',
+    badge: 'For Social Commerce Sellers',
+    description:
+      'Calculate true net profit per TikTok Shop order after referral commission, creator affiliate cut, COGS, shipping subsidy, and ads.',
+    presets: [
+      { name: 'Beauty / Skincare', values: { sellingPrice: 32, cogs: 6.5, shippingSubsidy: 3.5, platformCommissionPct: 8, affiliatePct: 15, adSpendPerOrder: 5 } },
+      { name: 'Gadget / Home', values: { sellingPrice: 45, cogs: 13, shippingSubsidy: 4.5, platformCommissionPct: 8, affiliatePct: 12, adSpendPerOrder: 8 } },
+      { name: 'High-Ticket Bundle', values: { sellingPrice: 89, cogs: 24, shippingSubsidy: 6, platformCommissionPct: 8, affiliatePct: 10, adSpendPerOrder: 14 } },
+    ],
+    inputs: [
+      { key: 'sellingPrice', label: 'TikTok Shop Selling Price', type: 'number', min: 3, max: 2000, step: 1, defaultValue: 35 },
+      { key: 'cogs', label: 'Landed Product Cost (COGS)', type: 'number', min: 0, max: 1500, step: 0.5, defaultValue: 8.5 },
+      { key: 'shippingSubsidy', label: 'Seller Shipping & Fulfillment', type: 'number', min: 0, max: 100, step: 0.5, defaultValue: 4.0 },
+      { key: 'platformCommissionPct', label: 'TikTok Referral / Transaction Fee (%)', type: 'range', min: 2, max: 15, step: 0.5, defaultValue: 8, suffix: '%', hint: 'Typically 6%–9% depending on region & category' },
+      { key: 'affiliatePct', label: 'Creator Affiliate Commission (%)', type: 'range', min: 0, max: 35, step: 1, defaultValue: 15, suffix: '%' },
+      { key: 'adSpendPerOrder', label: 'Shop Ads Spend / Order', type: 'number', min: 0, max: 300, step: 1, defaultValue: 6 },
+    ],
+    compute(vals, cur = 'USD') {
+      const sellingPrice = Math.max(1, Number(vals.sellingPrice) || 35);
+      const cogs = Math.max(0, Number(vals.cogs) || 0);
+      const shippingSubsidy = Math.max(0, Number(vals.shippingSubsidy) || 0);
+      const platformFee = sellingPrice * (Math.max(0, Number(vals.platformCommissionPct) || 8) / 100) + 0.3;
+      const affiliateCut = sellingPrice * (Math.max(0, Number(vals.affiliatePct) || 0) / 100);
+      const adSpend = Math.max(0, Number(vals.adSpendPerOrder) || 0);
+
+      const netProfit = sellingPrice - cogs - shippingSubsidy - platformFee - affiliateCut - adSpend;
+      const netMarginPct = (netProfit / sellingPrice) * 100;
+      const maxAffiliateBreakEven = Math.max(
+        0,
+        ((sellingPrice - cogs - shippingSubsidy - platformFee - adSpend) / sellingPrice) * 100
+      );
+
+      return {
+        primary: {
+          label: 'Net Profit / TikTok Order',
+          value: formatCurrency(netProfit, cur),
+          subtext: `${netMarginPct.toFixed(1)}% net margin • Max breakeven affiliate cut: ${maxAffiliateBreakEven.toFixed(1)}%`,
+        },
+        metrics: [
+          { label: 'TikTok Platform Fee', value: formatCurrency(platformFee, cur) },
+          { label: 'Creator Affiliate Cut', value: formatCurrency(affiliateCut, cur) },
+          { label: 'Profit on 500 Orders', value: formatCurrency(netProfit * 500, cur) },
+          { label: 'Net Margin %', value: `${netMarginPct.toFixed(1)}%` },
+        ],
+        breakdown: [
+          { label: 'Net Seller Profit', amount: Math.max(0, netProfit), color: 'bg-emerald-500' },
+          { label: 'TikTok + Creator Cut', amount: platformFee + affiliateCut, color: 'bg-indigo-500' },
+          { label: 'COGS, Ship & Ads', amount: cogs + shippingSubsidy + adSpend, color: 'bg-rose-400' },
+        ],
+        insight:
+          netMarginPct >= 20
+            ? 'Healthy TikTok Shop margin! You have enough room to offer 15%+ creator commissions to recruit top affiliates.'
+            : 'Platform + affiliate cuts are squeezing your margin — create 2-pack bundles to amortize shipping and double unit profit.',
+      };
+    },
+  },
+
+  aitoken: {
+    id: 'aitoken',
+    slug: 'ai-token-cost',
+    category: 'Business & SaaS',
+    name: 'AI API Token Cost & Margin',
+    shortName: 'AI Token Cost',
+    badge: 'For AI App Founders & Devs',
+    description:
+      'Estimate monthly LLM API spend per user, total token bill, and net subscription margin for AI-powered SaaS apps.',
+    presets: [
+      { name: 'Flash / Lightweight Model', values: { activeUsers: 500, promptsPerUserDay: 25, avgTokensPerPrompt: 1800, blendedCostPer1M: 0.6, subscriptionPrice: 19 } },
+      { name: 'Frontier Reasoning Model', values: { activeUsers: 500, promptsPerUserDay: 20, avgTokensPerPrompt: 3000, blendedCostPer1M: 6.5, subscriptionPrice: 29 } },
+      { name: 'Heavy Agent Workflow', values: { activeUsers: 200, promptsPerUserDay: 15, avgTokensPerPrompt: 12000, blendedCostPer1M: 4.0, subscriptionPrice: 79 } },
+    ],
+    inputs: [
+      { key: 'activeUsers', label: 'Monthly Active Paying Users', type: 'number', min: 10, max: 1000000, step: 50, defaultValue: 500 },
+      { key: 'promptsPerUserDay', label: 'Avg Requests / User / Day', type: 'range', min: 1, max: 150, step: 1, defaultValue: 20, suffix: ' reqs' },
+      { key: 'avgTokensPerPrompt', label: 'Avg Total Tokens / Request (In + Out)', type: 'number', min: 100, max: 100000, step: 250, defaultValue: 2500 },
+      { key: 'blendedCostPer1M', label: 'Blended API Cost / 1M Tokens', type: 'number', min: 0.05, max: 60, step: 0.25, defaultValue: 2.5, hint: 'Flash models ~0.30–0.80, Frontier models ~4.00–12.00' },
+      { key: 'subscriptionPrice', label: 'Monthly Subscription Price / User', type: 'number', min: 5, max: 1000, step: 1, defaultValue: 25 },
+    ],
+    compute(vals, cur = 'USD') {
+      const activeUsers = Math.max(1, Number(vals.activeUsers) || 500);
+      const promptsPerUserDay = Math.max(1, Number(vals.promptsPerUserDay) || 20);
+      const avgTokens = Math.max(50, Number(vals.avgTokensPerPrompt) || 2500);
+      const costPer1M = Math.max(0.01, Number(vals.blendedCostPer1M) || 2.5);
+      const subPrice = Math.max(1, Number(vals.subscriptionPrice) || 25);
+
+      const monthlyTokensPerUser = promptsPerUserDay * 30 * avgTokens;
+      const aiCostPerUser = (monthlyTokensPerUser / 1000000) * costPer1M;
+      const stripeFee = subPrice * 0.029 + 0.3;
+      const netProfitPerUser = subPrice - aiCostPerUser - stripeFee;
+      const grossMarginPct = (netProfitPerUser / subPrice) * 100;
+
+      const totalMonthlyRevenue = subPrice * activeUsers;
+      const totalAiBill = aiCostPerUser * activeUsers;
+      const totalNetProfit = netProfitPerUser * activeUsers;
+
+      return {
+        primary: {
+          label: 'Monthly Net Profit (After AI + Stripe)',
+          value: formatCurrency(totalNetProfit, cur),
+          subtext: `${grossMarginPct.toFixed(1)}% gross margin • AI cost is ${formatCurrency(aiCostPerUser, cur)}/user/mo`,
+        },
+        metrics: [
+          { label: 'Total Monthly Revenue', value: formatCurrency(totalMonthlyRevenue, cur) },
+          { label: 'Total Monthly AI Bill', value: formatCurrency(totalAiBill, cur) },
+          { label: 'AI Cost / User / Mo', value: formatCurrency(aiCostPerUser, cur) },
+          { label: 'Gross Margin %', value: `${grossMarginPct.toFixed(1)}%` },
+        ],
+        breakdown: [
+          { label: 'Net Margin', amount: Math.max(0, totalNetProfit), color: 'bg-emerald-500' },
+          { label: 'LLM Token Bill', amount: totalAiBill, color: 'bg-indigo-500' },
+          { label: 'Payment Fees', amount: stripeFee * activeUsers, color: 'bg-amber-500' },
+        ],
+        insight:
+          grossMarginPct >= 75
+            ? 'Excellent AI SaaS unit economics! Routing simple tasks to Flash-tier models keeps gross margin comfortably above 75%.'
+            : 'Heavy token burn detected — add prompt caching, model routing, or usage credit tiers to protect your gross margin.',
+      };
+    },
+  },
+
+  retainer: {
+    id: 'retainer',
+    slug: 'agency-retainer',
+    category: 'Business & SaaS',
+    name: 'Agency Retainer Margin',
+    shortName: 'Agency Retainer',
+    badge: 'For Marketing, Dev & Creative Agencies',
+    description:
+      'Model client retainer profitability after team delivery hours, blended contractor/staff cost, and software overhead.',
+    presets: [
+      { name: 'SEO / Content Retainer', values: { retainerFee: 3000, deliveryHours: 28, teamHourlyCost: 42, toolSpend: 180, activeClients: 6 } },
+      { name: 'Paid Ads / Growth Agency', values: { retainerFee: 4500, deliveryHours: 32, teamHourlyCost: 55, toolSpend: 250, activeClients: 8 } },
+      { name: 'Productized Design / Dev', values: { retainerFee: 6500, deliveryHours: 45, teamHourlyCost: 60, toolSpend: 200, activeClients: 5 } },
+    ],
+    inputs: [
+      { key: 'retainerFee', label: 'Monthly Client Retainer Fee', type: 'number', min: 500, max: 100000, step: 250, defaultValue: 4000 },
+      { key: 'deliveryHours', label: 'Team Delivery Hours / Client / Mo', type: 'range', min: 5, max: 160, step: 1, defaultValue: 30, suffix: ' hrs' },
+      { key: 'teamHourlyCost', label: 'Blended Team / Contractor Cost (per hr)', type: 'number', min: 10, max: 300, step: 5, defaultValue: 50 },
+      { key: 'toolSpend', label: 'Client Software & Reporting Cost (per mo)', type: 'number', min: 0, max: 5000, step: 25, defaultValue: 200 },
+      { key: 'activeClients', label: 'Number of Retainer Clients', type: 'range', min: 1, max: 50, step: 1, defaultValue: 6, suffix: ' clients' },
+    ],
+    compute(vals, cur = 'USD') {
+      const retainerFee = Math.max(100, Number(vals.retainerFee) || 4000);
+      const deliveryHours = Math.max(1, Number(vals.deliveryHours) || 30);
+      const teamHourlyCost = Math.max(0, Number(vals.teamHourlyCost) || 50);
+      const toolSpend = Math.max(0, Number(vals.toolSpend) || 200);
+      const activeClients = Math.max(1, Number(vals.activeClients) || 6);
+
+      const laborCost = deliveryHours * teamHourlyCost;
+      const profitPerClient = retainerFee - laborCost - toolSpend;
+      const marginPct = (profitPerClient / retainerFee) * 100;
+      const effectiveBillRate = retainerFee / deliveryHours;
+      const totalMonthlyProfit = profitPerClient * activeClients;
+
+      return {
+        primary: {
+          label: 'Net Agency Profit / Month',
+          value: formatCurrency(totalMonthlyProfit, cur),
+          subtext: `${marginPct.toFixed(1)}% delivery margin • ${formatCurrency(profitPerClient, cur)} profit per client`,
+        },
+        metrics: [
+          { label: 'Profit / Client / Mo', value: formatCurrency(profitPerClient, cur) },
+          { label: 'Delivery Margin %', value: `${marginPct.toFixed(1)}%` },
+          { label: 'Effective Hourly Rate', value: `${formatCurrency(effectiveBillRate, cur)}/hr` },
+          { label: 'Annual Agency Profit', value: formatCurrency(totalMonthlyProfit * 12, cur) },
+        ],
+        breakdown: [
+          { label: 'Net Agency Profit', amount: Math.max(0, totalMonthlyProfit), color: 'bg-emerald-500' },
+          { label: 'Team Labor Cost', amount: laborCost * activeClients, color: 'bg-indigo-500' },
+          { label: 'Client Tool Spend', amount: toolSpend * activeClients, color: 'bg-slate-400' },
+        ],
+        insight:
+          marginPct >= 50
+            ? 'Benchmark agency margin (50%+): strong enough to cover sales, founder pay, and account churn.'
+            : 'Delivery margin is below 50% — standardize SOPs, cap revision rounds, or raise retainer pricing by 15%–20%.',
+      };
+    },
+  },
+
+  stripefee: {
+    id: 'stripefee',
+    slug: 'stripe-fee',
+    category: 'Business & SaaS',
+    name: 'Stripe & Gateway Fee',
+    shortName: 'Stripe Fee',
+    badge: 'For Invoices & Online Sellers',
+    description:
+      'Calculate exact Stripe/PayPal processing fees, net payout, and the exact invoice amount required to pass fees on cleanly.',
+    presets: [
+      { name: 'Standard US/Global (2.9% + 0.30)', values: { chargeAmount: 1000, feePct: 2.9, fixedFee: 0.3, intlCardPct: 0 } },
+      { name: 'Singapore Domestic (3.4% + 0.50)', values: { chargeAmount: 1000, feePct: 3.4, fixedFee: 0.5, intlCardPct: 0 } },
+      { name: 'Cross-Border + FX (3.4% + 2%)', values: { chargeAmount: 2500, feePct: 3.4, fixedFee: 0.5, intlCardPct: 2.0 } },
+    ],
+    inputs: [
+      { key: 'chargeAmount', label: 'Invoice / Sale Amount', type: 'number', min: 1, max: 500000, step: 10, defaultValue: 1000 },
+      { key: 'feePct', label: 'Base Gateway Fee (%)', type: 'range', min: 0.5, max: 6.0, step: 0.1, defaultValue: 3.4, suffix: '%' },
+      { key: 'fixedFee', label: 'Fixed Fee Per Transaction', type: 'number', min: 0, max: 5, step: 0.05, defaultValue: 0.5 },
+      { key: 'intlCardPct', label: 'International / FX Surcharge (%)', type: 'range', min: 0, max: 4.0, step: 0.5, defaultValue: 0, suffix: '%' },
+    ],
+    compute(vals, cur = 'USD') {
+      const amount = Math.max(1, Number(vals.chargeAmount) || 1000);
+      const totalPct = (Math.max(0, Number(vals.feePct) || 0) + Math.max(0, Number(vals.intlCardPct) || 0)) / 100;
+      const fixedFee = Math.max(0, Number(vals.fixedFee) || 0);
+
+      const feeTaken = amount * totalPct + fixedFee;
+      const netPayout = Math.max(0, amount - feeTaken);
+      const amountToNetExact = (amount + fixedFee) / Math.max(0.1, 1 - totalPct);
+      const effectivePct = (feeTaken / amount) * 100;
+
+      return {
+        primary: {
+          label: 'Net Payout You Receive',
+          value: formatCurrency(netPayout, cur),
+          subtext: `Charge ${formatCurrency(amountToNetExact, cur)} if you want to net ${formatCurrency(amount, cur)} after fees`,
+        },
+        metrics: [
+          { label: 'Total Processing Fee', value: formatCurrency(feeTaken, cur) },
+          { label: 'Charge to Net Exact', value: formatCurrency(amountToNetExact, cur) },
+          { label: 'Effective Fee Rate', value: `${effectivePct.toFixed(2)}%` },
+          { label: 'Fees on 100 Sales', value: formatCurrency(feeTaken * 100, cur) },
+        ],
+        breakdown: [
+          { label: 'Your Net Payout', amount: netPayout, color: 'bg-emerald-500' },
+          { label: 'Gateway Fees', amount: feeTaken, color: 'bg-rose-500' },
+        ],
+        insight:
+          effectivePct > 3.8
+            ? 'High processing drag: on invoices above 2,000, offer PayNow or bank transfer to save 3.4%+ instantly.'
+            : `To receive exactly ${formatCurrency(amount, cur)} in your bank account, invoice ${formatCurrency(amountToNetExact, cur)}.`,
+      };
+    },
+  },
 };
 
 export function getDefaultValues(calcId) {
