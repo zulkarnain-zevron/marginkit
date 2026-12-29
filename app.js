@@ -10,7 +10,11 @@ import {
 const STORAGE_PRO_KEY = 'marginkit_pro_unlocked';
 const STORAGE_SCENARIOS_KEY = 'marginkit_saved_scenarios';
 const STORAGE_CURRENCY_KEY = 'marginkit_currency';
-const VALID_LICENSE_KEYS = new Set(['MARGINKIT-PRO-2026', 'PRO-LIFETIME-19']);
+const IS_LOCALHOST =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const VALID_LICENSE_KEYS = IS_LOCALHOST
+  ? new Set(['MARGINKIT-PRO-2026', 'PRO-LIFETIME-19'])
+  : new Set(['PRO-LIFETIME-19']);
 
 const urlParams = new URLSearchParams(window.location.search);
 const initialCalcId = CALCULATORS[urlParams.get('calc')] ? urlParams.get('calc') : 'freelance';
@@ -520,15 +524,17 @@ document.getElementById('activate-key-btn').addEventListener('click', () => {
     unlockPro();
   } else {
     document.getElementById('modal-status').textContent =
-      'Invalid key. Try MARGINKIT-PRO-2026 for local testing.';
+      'Invalid license key. Please check your key or use Stripe Checkout above.';
     document.getElementById('modal-status').classList.add('text-rose-600');
   }
 });
 
 document.getElementById('stripe-checkout-btn').addEventListener('click', async () => {
   const btn = document.getElementById('stripe-checkout-btn');
+  const statusEl = document.getElementById('modal-status');
   btn.textContent = 'Connecting to Stripe...';
   btn.disabled = true;
+  statusEl.classList.remove('text-rose-600');
   try {
     const resp = await fetch('/api/create-checkout-session', { method: 'POST' });
     const data = await resp.json();
@@ -536,10 +542,10 @@ document.getElementById('stripe-checkout-btn').addEventListener('click', async (
       window.location.href = data.url;
       return;
     }
-    throw new Error(data.error || 'Stripe not configured yet');
-  } catch {
-    document.getElementById('modal-status').textContent =
-      'Stripe Checkout requires Vercel + STRIPE_SECRET_KEY. Use key MARGINKIT-PRO-2026 below to test locally!';
+    throw new Error(data.error || 'Checkout is temporarily unavailable. Please try again.');
+  } catch (err) {
+    statusEl.textContent = err?.message || 'Unable to start Stripe Checkout right now. Please try again.';
+    statusEl.classList.add('text-rose-600');
     btn.textContent = 'Pay $19 via Stripe Checkout';
     btn.disabled = false;
   }
