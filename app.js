@@ -245,7 +245,7 @@ function renderEmbedStudio() {
     if (whiteLabelInput.checked) extra.whitelabel = '1';
   }
 
-  const origin = window.location.origin === 'null' ? 'https://marginkit-zeta.vercel.app' : window.location.origin;
+  const origin = window.location.origin === 'null' ? 'https://marginkit.io' : window.location.origin;
   const query = buildQueryParams(activeCalcId, values, extra);
   const embedUrl = `${origin}/embed.html?${query}`;
   const relativeEmbedUrl = `./embed.html?${query}`;
@@ -387,7 +387,7 @@ function updatePrintHeader() {
   if (clientEl) {
     clientEl.textContent = client
       ? `Prepared for ${client}`
-      : 'Generated at marginkit-zeta.vercel.app';
+      : 'Generated at marginkit.io';
   }
   if (dateEl) dateEl.textContent = new Date().toLocaleDateString();
 }
@@ -402,7 +402,7 @@ function exportCsv() {
     ? document.getElementById('proposal-client-input')?.value.trim()
     : '';
   const rows = [
-    ['Prepared By', company || 'MarginKit (marginkit-zeta.vercel.app)'],
+    ['Prepared By', company || 'MarginKit (marginkit.io)'],
     ...(client ? [['Prepared For', client]] : []),
     ['Report Type', calc.name],
     ['Currency', currency],

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://marginkit-zeta.vercel.app/</loc><priority>1.0</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/guides.html</loc><priority>0.8</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/freelance-rate.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/saas-pricing.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/automation-roi.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/youtube-rpm.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/newsletter-sponsorship.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/ecommerce-margin.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/tiktok-shop-margin.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/ai-token-cost.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/agency-retainer.html</loc><priority>0.9</priority></url>
-  <url><loc>https://marginkit-zeta.vercel.app/calculators/stripe-fee.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/</loc><priority>1.0</priority></url>
+  <url><loc>https://marginkit.io/guides.html</loc><priority>0.8</priority></url>
+  <url><loc>https://marginkit.io/calculators/freelance-rate.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/saas-pricing.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/automation-roi.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/youtube-rpm.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/newsletter-sponsorship.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/ecommerce-margin.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/tiktok-shop-margin.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/ai-token-cost.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/agency-retainer.html</loc><priority>0.9</priority></url>
+  <url><loc>https://marginkit.io/calculators/stripe-fee.html</loc><priority>0.9</priority></url>
 </urlset>

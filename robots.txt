@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://marginkit-zeta.vercel.app/sitemap.xml
+Sitemap: https://marginkit.io/sitemap.xml
