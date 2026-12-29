@@ -35,3 +35,6 @@ When previewing locally without Stripe keys, click **Get Pro — $19** and activ
 
 
 Live URL: https://marginkit-zeta.vercel.app/
+
+
+Stripe Checkout: Live
