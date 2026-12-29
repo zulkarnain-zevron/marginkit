@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     params.set('line_items[0][price]', process.env.STRIPE_PRICE_ID);
     params.set('line_items[0][quantity]', '1');
   } else {
-    params.set('line_items[0][price_data][currency]', 'usd');
+    params.set('line_items[0][price_data][currency]', 'sgd');
     params.set('line_items[0][price_data][product_data][name]', 'MarginKit Pro Lifetime Pass');
     params.set(
       'line_items[0][price_data][product_data][description]',
