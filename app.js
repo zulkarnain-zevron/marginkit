@@ -1,5 +1,6 @@
 import {
   CALCULATORS,
+  CURRENCIES,
   formatCurrency,
   getDefaultValues,
   parseValuesFromSearch,
@@ -8,16 +9,24 @@ import {
 
 const STORAGE_PRO_KEY = 'marginkit_pro_unlocked';
 const STORAGE_SCENARIOS_KEY = 'marginkit_saved_scenarios';
+const STORAGE_CURRENCY_KEY = 'marginkit_currency';
 const VALID_LICENSE_KEYS = new Set(['MARGINKIT-PRO-2026', 'PRO-LIFETIME-19']);
 
 const urlParams = new URLSearchParams(window.location.search);
 const initialCalcId = CALCULATORS[urlParams.get('calc')] ? urlParams.get('calc') : 'freelance';
+const urlCurrency = urlParams.get('currency')?.toUpperCase();
 
 let activeCalcId = initialCalcId;
 let values = parseValuesFromSearch(activeCalcId, urlParams);
+let currency = CURRENCIES[urlCurrency]
+  ? urlCurrency
+  : CURRENCIES[localStorage.getItem(STORAGE_CURRENCY_KEY)]
+  ? localStorage.getItem(STORAGE_CURRENCY_KEY)
+  : 'USD';
 let isPro = localStorage.getItem(STORAGE_PRO_KEY) === 'true';
 
-// Verify real Stripe Checkout session on return (?checkout=success&session_id=...)
+document.getElementById('currency-select').value = currency;
+
 async function verifyStripeReturn() {
   if (urlParams.get('checkout') !== 'success') return;
   const sessionId = urlParams.get('session_id');
@@ -65,7 +74,7 @@ function renderProState() {
     pricingBtn.textContent = '✓ Pro Pass Active';
     pricingBtn.disabled = true;
     pricingBtn.classList.add('opacity-75', 'cursor-default');
-    savedNote.textContent = 'Pro active: unlimited saved scenarios unlocked.';
+    savedNote.textContent = 'Pro active: unlimited saved scenarios & side-by-side comparison unlocked.';
   } else {
     proBadge.classList.add('hidden');
     navBtn.classList.remove('hidden');
@@ -92,12 +101,33 @@ function renderTabs() {
   }
 }
 
+function renderPresets() {
+  const presetsEl = document.getElementById('calc-presets');
+  const calc = CALCULATORS[activeCalcId];
+  presetsEl.innerHTML = '';
+  for (const preset of calc.presets || []) {
+    const btn = document.createElement('button');
+    btn.className =
+      'text-xs font-medium px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-800 transition';
+    btn.textContent = preset.name;
+    btn.addEventListener('click', () => {
+      values = { ...values, ...preset.values };
+      renderWorkspace();
+      renderEmbedStudio();
+      showToast(`Applied "${preset.name}" preset`);
+    });
+    presetsEl.appendChild(btn);
+  }
+}
+
 function renderWorkspace() {
   const calc = CALCULATORS[activeCalcId];
   document.getElementById('calc-badge').textContent = calc.badge;
   document.getElementById('calc-title').textContent = calc.name;
   document.getElementById('calc-desc').textContent = calc.description;
   document.getElementById('calc-seo-link').href = `/calculators/${calc.slug}.html`;
+
+  renderPresets();
 
   const inputsEl = document.getElementById('calc-inputs');
   inputsEl.innerHTML = '';
@@ -161,7 +191,7 @@ function renderWorkspace() {
 
 function renderResults() {
   const calc = CALCULATORS[activeCalcId];
-  const res = calc.compute(values);
+  const res = calc.compute(values, currency);
 
   document.getElementById('res-primary-label').textContent = res.primary.label;
   document.getElementById('res-primary-value').textContent = res.primary.value;
@@ -190,7 +220,7 @@ function renderResults() {
       (b) => `
       <div class="flex items-center gap-1.5">
         <span class="w-2.5 h-2.5 rounded-full ${b.color}"></span>
-        <span>${b.label}: <strong class="text-slate-800">${formatCurrency(b.amount)}</strong></span>
+        <span>${b.label}: <strong class="text-slate-800">${formatCurrency(b.amount, currency)}</strong></span>
       </div>`
     )
     .join('');
@@ -204,13 +234,14 @@ function renderEmbedStudio() {
   const whiteLabelInput = document.getElementById('embed-whitelabel-input');
 
   const extra = {};
+  if (currency !== 'USD') extra.currency = currency;
   if (isPro) {
     if (brandInput.value.trim()) extra.brand = brandInput.value.trim();
     if (accentInput.value !== '#059669') extra.accent = accentInput.value;
     if (whiteLabelInput.checked) extra.whitelabel = '1';
   }
 
-  const origin = window.location.origin === 'null' ? 'https://marginkit.io' : window.location.origin;
+  const origin = window.location.origin === 'null' ? 'https://marginkit-zeta.vercel.app' : window.location.origin;
   const query = buildQueryParams(activeCalcId, values, extra);
   const embedUrl = `${origin}/embed.html?${query}`;
   const relativeEmbedUrl = `./embed.html?${query}`;
@@ -235,13 +266,15 @@ function getSavedScenarios() {
 
 function renderSavedScenarios() {
   const listEl = document.getElementById('saved-scenarios-list');
+  const compareEl = document.getElementById('scenario-compare-box');
   const scenarios = getSavedScenarios();
 
   if (scenarios.length === 0) {
     listEl.innerHTML = `
       <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-xl p-5 text-center text-sm text-slate-500">
-        No saved scenarios yet. Adjust a calculator above and click <strong>Save Scenario</strong>.
+        No saved scenarios yet. Adjust a calculator above and click <strong>Save Scenario</strong> to compare options side-by-side.
       </div>`;
+    compareEl.classList.add('hidden');
     return;
   }
 
@@ -251,10 +284,10 @@ function renderSavedScenarios() {
       <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">${CALCULATORS[s.calcId]?.shortName || s.calcId}</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">${CALCULATORS[s.calcId]?.shortName || s.calcId} • ${s.currency || 'USD'}</span>
             <button data-delete-id="${s.id}" class="text-xs text-slate-400 hover:text-rose-600">Delete</button>
           </div>
-          <div class="text-lg font-bold text-slate-900 mt-1">${s.headline}</div>
+          <div class="text-base font-bold text-slate-900 mt-1">${s.headline}</div>
           <div class="text-xs text-slate-500 mt-0.5">${s.date}</div>
         </div>
         <button data-load-id="${s.id}" class="w-full py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
@@ -270,6 +303,10 @@ function renderSavedScenarios() {
       if (!target) return;
       activeCalcId = target.calcId;
       values = { ...target.values };
+      if (target.currency && CURRENCIES[target.currency]) {
+        currency = target.currency;
+        document.getElementById('currency-select').value = currency;
+      }
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       showToast('Scenario loaded');
@@ -284,6 +321,84 @@ function renderSavedScenarios() {
       showToast('Scenario deleted');
     });
   });
+
+  // Side-by-side comparison for the latest 2 saved scenarios of the same calculator
+  const sameCalc = scenarios.filter((s) => s.calcId === activeCalcId).slice(0, 2);
+  if (sameCalc.length === 2) {
+    const calc = CALCULATORS[activeCalcId];
+    const [a, b] = sameCalc;
+    const resA = calc.compute(a.values, a.currency || currency);
+    const resB = calc.compute(b.values, b.currency || currency);
+
+    compareEl.classList.remove('hidden');
+    compareEl.innerHTML = `
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-bold text-slate-900">Side-by-Side Comparison (${calc.shortName})</h4>
+        <span class="text-xs text-slate-500">Latest 2 saved scenarios</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 pr-4">Metric</th>
+              <th class="py-2 pr-4">Scenario A (Newest)</th>
+              <th class="py-2">Scenario B (Previous)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="font-bold text-emerald-700">
+              <td class="py-2 pr-4">${resA.primary.label}</td>
+              <td class="py-2 pr-4">${resA.primary.value}</td>
+              <td class="py-2">${resB.primary.value}</td>
+            </tr>
+            ${resA.metrics
+              .map(
+                (m, i) => `
+              <tr>
+                <td class="py-2 pr-4 text-slate-600">${m.label}</td>
+                <td class="py-2 pr-4 font-semibold text-slate-900">${m.value}</td>
+                <td class="py-2 font-semibold text-slate-700">${resB.metrics[i]?.value || '—'}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else {
+    compareEl.classList.add('hidden');
+  }
+}
+
+function exportCsv() {
+  const calc = CALCULATORS[activeCalcId];
+  const res = calc.compute(values, currency);
+  const rows = [
+    ['MarginKit Report', calc.name],
+    ['Currency', currency],
+    ['Date', new Date().toISOString().slice(0, 10)],
+    [],
+    ['Inputs', 'Value'],
+    ...calc.inputs.map((inp) => [inp.label, String(values[inp.key])]),
+    [],
+    ['Results', 'Value'],
+    [res.primary.label, res.primary.value],
+    ...res.metrics.map((m) => [m.label, m.value]),
+  ];
+
+  const csv = rows
+    .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `marginkit-${calc.slug}-${currency.toLowerCase()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV report downloaded!');
 }
 
 function openProModal() {
@@ -312,6 +427,15 @@ function renderAll() {
 }
 
 // Event Listeners
+document.getElementById('currency-select').addEventListener('change', (e) => {
+  currency = e.target.value;
+  localStorage.setItem(STORAGE_CURRENCY_KEY, currency);
+  renderResults();
+  renderEmbedStudio();
+  renderSavedScenarios();
+  showToast(`Currency switched to ${currency}`);
+});
+
 document.getElementById('reset-calc-btn').addEventListener('click', () => {
   values = getDefaultValues(activeCalcId);
   renderWorkspace();
@@ -327,7 +451,7 @@ document.getElementById('clear-shared-btn').addEventListener('click', () => {
 });
 
 document.getElementById('copy-link-btn').addEventListener('click', async () => {
-  const query = buildQueryParams(activeCalcId, values);
+  const query = buildQueryParams(activeCalcId, values, currency !== 'USD' ? { currency } : {});
   const shareUrl = `${window.location.origin}${window.location.pathname}?${query}`;
   window.history.replaceState({}, '', `?${query}`);
   try {
@@ -345,10 +469,11 @@ document.getElementById('save-scenario-btn').addEventListener('click', () => {
     showToast('Free limit reached (2 scenarios). Unlock Pro for unlimited!');
     return;
   }
-  const res = CALCULATORS[activeCalcId].compute(values);
+  const res = CALCULATORS[activeCalcId].compute(values, currency);
   scenarios.unshift({
     id: String(Date.now()),
     calcId: activeCalcId,
+    currency,
     values: { ...values },
     headline: `${res.primary.label}: ${res.primary.value}`,
     date: new Date().toLocaleDateString(),
@@ -357,6 +482,8 @@ document.getElementById('save-scenario-btn').addEventListener('click', () => {
   renderSavedScenarios();
   showToast('Scenario saved!');
 });
+
+document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
 
 document.getElementById('print-pdf-btn').addEventListener('click', () => {
   window.print();

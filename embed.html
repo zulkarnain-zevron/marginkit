@@ -54,10 +54,12 @@
   </div>
 
   <script type="module">
-    import { CALCULATORS, parseValuesFromSearch, getDefaultValues } from './calculators.js';
+    import { CALCULATORS, CURRENCIES, parseValuesFromSearch, getDefaultValues } from './calculators.js';
 
     const params = new URLSearchParams(window.location.search);
     const calcId = CALCULATORS[params.get('calc')] ? params.get('calc') : 'freelance';
+    const curParam = (params.get('currency') || 'USD').toUpperCase();
+    const currency = CURRENCIES[curParam] ? curParam : 'USD';
     const calc = CALCULATORS[calcId];
 
     const isWhiteLabel = params.get('whitelabel') === '1';
@@ -129,7 +131,7 @@
     }
 
     function renderResults() {
-      const res = calc.compute(state);
+      const res = calc.compute(state, currency);
       document.getElementById('primary-label').textContent = res.primary.label;
       document.getElementById('primary-value').textContent = res.primary.value;
       document.getElementById('primary-subtext').textContent = res.primary.subtext;
