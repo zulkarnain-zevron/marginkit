@@ -21,6 +21,7 @@ export default async function handler(req, res) {
 
   const params = new URLSearchParams();
   params.set('mode', 'payment');
+  params.set('payment_method_types[0]', 'card');
   params.set('success_url', `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
   params.set('cancel_url', `${origin}/#pricing`);
   params.set('allow_promotion_codes', 'true');
