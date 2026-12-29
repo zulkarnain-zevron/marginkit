@@ -64,7 +64,7 @@
           ✓ Pro Unlocked
         </span>
         <button id="nav-upgrade-btn" class="text-sm font-semibold px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
-          Get Pro — S$19
+          Get Pro — $19
         </button>
       </div>
     </div>
@@ -248,6 +248,16 @@
               </label>
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lead-Gen CTA Button Text (Agency)</label>
+              <input id="embed-cta-text" type="text" placeholder="e.g. Book a Free Audit →" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">CTA Destination URL (Agency)</label>
+              <input id="embed-cta-url" type="url" placeholder="https://youragency.com/book" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">HTML Iframe Snippet</label>
             <textarea id="embed-code-output" readonly rows="4" class="w-full p-3 text-xs font-mono bg-slate-900 text-slate-100 rounded-xl border border-slate-800"></textarea>
@@ -327,27 +337,28 @@
     <!-- Pricing -->
     <section id="pricing" class="no-print space-y-6 py-4">
       <div class="text-center max-w-2xl mx-auto space-y-2">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Simple, one-time pricing</h2>
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Pay Once • No Monthly Subscriptions</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Global Lifetime Pricing</h2>
         <p class="text-slate-600 text-sm sm:text-base">
-          Use all 10 calculators free forever. Upgrade once for S$19 to unlock branded client proposals, white-label embeds, and unlimited saved scenarios.
+          Other embeddable calculator builders charge $29–$95/month. Get lifetime access to MarginKit with a single payment.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
         <!-- Free -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div>
               <h3 class="text-lg font-bold text-slate-900">Free</h3>
-              <p class="text-sm text-slate-500">Everything you need for quick profit modeling</p>
+              <p class="text-xs text-slate-500">Quick calculations &amp; standard embeds</p>
             </div>
             <div class="text-3xl font-extrabold text-slate-900">$0</div>
             <ul class="space-y-2.5 text-sm text-slate-600">
-              <li>✓ All 10 business, creator &amp; e-commerce calculators</li>
-              <li>✓ Shareable scenario URLs</li>
-              <li>✓ Print / PDF report export</li>
+              <li>✓ All 10 business &amp; creator calculators</li>
+              <li>✓ 30 presets &amp; 5 global currencies</li>
+              <li>✓ Shareable scenario URLs &amp; CSV/PDF</li>
               <li>✓ Up to 2 saved scenarios</li>
-              <li>✓ Embeddable widget (with MarginKit badge)</li>
+              <li>✓ Embed widget (with MarginKit badge)</li>
             </ul>
           </div>
           <a href="#calculators" class="block text-center w-full py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
@@ -355,33 +366,60 @@
           </a>
         </div>
 
-        <!-- Pro -->
-        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 flex flex-col justify-between space-y-6 shadow-lg">
+        <!-- Pro ($19 USD) -->
+        <div class="bg-white rounded-2xl border-2 border-slate-300 p-6 flex flex-col justify-between space-y-6 shadow-sm">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-lg font-bold">MarginKit Pro Pass</h3>
-                <p class="text-sm text-slate-400">Built for consultants, creators &amp; agencies</p>
+                <h3 class="text-lg font-bold text-slate-900">Creator Pro Pass</h3>
+                <p class="text-xs text-slate-500">For solo founders, bloggers &amp; creators</p>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                One-time
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                Lifetime
               </span>
             </div>
             <div class="flex items-baseline gap-2">
-              <span class="text-4xl font-extrabold">S$19</span>
-              <span class="text-sm text-slate-400">once, yours forever</span>
+              <span class="text-4xl font-extrabold text-slate-900">$19</span>
+              <span class="text-xs text-slate-500">USD • pay once</span>
             </div>
-            <ul class="space-y-2.5 text-sm text-slate-300">
+            <ul class="space-y-2.5 text-sm text-slate-700">
               <li>✓ Everything in Free</li>
-              <li>✓ <strong class="text-white">Branded Client PDF &amp; CSV proposals</strong> (your company + client name)</li>
-              <li>✓ <strong class="text-white">White-label embeds</strong> (removes MarginKit badge)</li>
-              <li>✓ <strong class="text-white">Custom brand title &amp; accent color</strong> on embeds</li>
-              <li>✓ <strong class="text-white">Unlimited saved scenarios</strong> &amp; side-by-side comparisons</li>
-              <li>✓ Commercial rights to embed on client &amp; blog sites</li>
+              <li>✓ <strong>White-label embeds</strong> (1 personal site, no badge)</li>
+              <li>✓ <strong>Custom brand header &amp; accent color</strong></li>
+              <li>✓ <strong>Unlimited saved scenarios</strong> &amp; comparisons</li>
+              <li>✓ Lifetime access to all future calculators</li>
             </ul>
           </div>
-          <button id="pricing-upgrade-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition shadow-sm">
-            Unlock Pro Pass — S$19
+          <button id="pricing-upgrade-btn" data-plan="pro" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shadow-sm">
+            Get Pro Pass — $19
+          </button>
+        </div>
+
+        <!-- Agency ($49 USD) -->
+        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-6 flex flex-col justify-between space-y-6 shadow-xl relative">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-bold">Agency &amp; Commercial</h3>
+                <p class="text-xs text-slate-400">For agencies, consultants &amp; lead-gen</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Most Popular
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-4xl font-extrabold">$49</span>
+              <span class="text-xs text-slate-400">USD • pay once</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-300">
+              <li>✓ Everything in Creator Pro</li>
+              <li>✓ <strong class="text-white">Lead-capture CTA button inside embeds</strong> (drive bookings &amp; trials)</li>
+              <li>✓ <strong class="text-white">Branded Client PDF &amp; CSV proposals</strong> (your agency + client name)</li>
+              <li>✓ <strong class="text-white">Unlimited client websites</strong> commercial embed license</li>
+            </ul>
+          </div>
+          <button id="pricing-agency-btn" data-plan="agency" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition shadow-sm">
+            Get Agency Pass — $49
           </button>
         </div>
       </div>
@@ -409,18 +447,21 @@
         <button id="close-modal-btn" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm text-slate-700">
-        <div class="flex justify-between font-semibold text-slate-900">
-          <span>MarginKit Pro (One-Time)</span>
-          <span>S$19.00 SGD</span>
-        </div>
-        <p class="text-xs text-slate-500">
-          Instant lifetime access to Branded Client PDF/CSV Proposals, white-label embeds, custom brand colors, and unlimited saved scenarios.
-        </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="modal-select-pro" type="button" class="text-left p-3 rounded-xl border-2 border-slate-200 hover:border-emerald-500 transition">
+          <div class="text-xs font-semibold text-slate-500">Creator Pro</div>
+          <div class="text-lg font-extrabold text-slate-900">$19 <span class="text-xs font-normal text-slate-500">once</span></div>
+          <div class="text-[11px] text-slate-500 mt-0.5">1 site white-label + unlimited saves</div>
+        </button>
+        <button id="modal-select-agency" type="button" class="text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/40 transition">
+          <div class="text-xs font-bold text-emerald-700">Agency Pass ★</div>
+          <div class="text-lg font-extrabold text-slate-900">$49 <span class="text-xs font-normal text-slate-500">once</span></div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Lead CTA embeds + Client proposals</div>
+        </button>
       </div>
 
       <button id="stripe-checkout-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-        Pay S$19 via Stripe Checkout
+        Pay $49 USD via Stripe Checkout
       </button>
 
       <div class="relative flex py-1 items-center">

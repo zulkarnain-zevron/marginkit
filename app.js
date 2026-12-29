@@ -28,6 +28,7 @@ let currency = CURRENCIES[urlCurrency]
   ? localStorage.getItem(STORAGE_CURRENCY_KEY)
   : 'USD';
 let isPro = localStorage.getItem(STORAGE_PRO_KEY) === 'true';
+let selectedCheckoutPlan = 'agency';
 
 document.getElementById('currency-select').value = currency;
 
@@ -40,6 +41,14 @@ async function verifyStripeReturn() {
       const data = await resp.json();
       if (data.paid) {
         unlockPro();
+        if (typeof window.gtag === 'function') {
+          const paidPlan = urlParams.get('plan') === 'agency' ? 49 : 19;
+          window.gtag('event', 'purchase', {
+            transaction_id: sessionId,
+            value: paidPlan,
+            currency: 'USD',
+          });
+        }
         window.history.replaceState({}, '', window.location.pathname);
         return;
       }
@@ -70,14 +79,22 @@ function renderProState() {
   const proBadge = document.getElementById('pro-badge');
   const navBtn = document.getElementById('nav-upgrade-btn');
   const pricingBtn = document.getElementById('pricing-upgrade-btn');
+  const agencyBtn = document.getElementById('pricing-agency-btn');
   const savedNote = document.getElementById('saved-limit-note');
 
   if (isPro) {
     proBadge.classList.remove('hidden');
     navBtn.classList.add('hidden');
-    pricingBtn.textContent = '✓ Pro Pass Active';
-    pricingBtn.disabled = true;
-    pricingBtn.classList.add('opacity-75', 'cursor-default');
+    if (pricingBtn) {
+      pricingBtn.textContent = '✓ Pass Active';
+      pricingBtn.disabled = true;
+      pricingBtn.classList.add('opacity-75', 'cursor-default');
+    }
+    if (agencyBtn) {
+      agencyBtn.textContent = '✓ Pass Active';
+      agencyBtn.disabled = true;
+      agencyBtn.classList.add('opacity-75', 'cursor-default');
+    }
     savedNote.textContent = 'Pro active: unlimited saved scenarios & side-by-side comparison unlocked.';
   } else {
     proBadge.classList.add('hidden');
@@ -236,6 +253,8 @@ function renderEmbedStudio() {
   const brandInput = document.getElementById('embed-brand-input');
   const accentInput = document.getElementById('embed-accent-input');
   const whiteLabelInput = document.getElementById('embed-whitelabel-input');
+  const ctaTextInput = document.getElementById('embed-cta-text');
+  const ctaUrlInput = document.getElementById('embed-cta-url');
 
   const extra = {};
   if (currency !== 'USD') extra.currency = currency;
@@ -243,6 +262,10 @@ function renderEmbedStudio() {
     if (brandInput.value.trim()) extra.brand = brandInput.value.trim();
     if (accentInput.value !== '#059669') extra.accent = accentInput.value;
     if (whiteLabelInput.checked) extra.whitelabel = '1';
+    if (ctaTextInput?.value.trim() && ctaUrlInput?.value.trim()) {
+      extra.ctaText = ctaTextInput.value.trim();
+      extra.ctaUrl = ctaUrlInput.value.trim();
+    }
   }
 
   const origin = window.location.origin === 'null' ? 'https://marginkit.io' : window.location.origin;
@@ -432,7 +455,26 @@ function exportCsv() {
   showToast('CSV report downloaded!');
 }
 
-function openProModal() {
+function selectCheckoutPlan(plan) {
+  selectedCheckoutPlan = plan === 'pro' ? 'pro' : 'agency';
+  const proCard = document.getElementById('modal-select-pro');
+  const agencyCard = document.getElementById('modal-select-agency');
+  const checkoutBtn = document.getElementById('stripe-checkout-btn');
+  if (proCard && agencyCard) {
+    if (selectedCheckoutPlan === 'pro') {
+      proCard.className = 'text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/40 transition';
+      agencyCard.className = 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-emerald-500 transition';
+      checkoutBtn.textContent = 'Pay $19 USD via Stripe Checkout';
+    } else {
+      agencyCard.className = 'text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/40 transition';
+      proCard.className = 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-emerald-500 transition';
+      checkoutBtn.textContent = 'Pay $49 USD via Stripe Checkout';
+    }
+  }
+}
+
+function openProModal(defaultPlan = 'agency') {
+  selectCheckoutPlan(defaultPlan);
   document.getElementById('pro-modal').classList.remove('hidden');
 }
 
@@ -545,19 +587,25 @@ document.getElementById('copy-embed-btn').addEventListener('click', async () => 
   }
 });
 
-['embed-brand-input', 'embed-accent-input', 'embed-whitelabel-input'].forEach((id) => {
-  document.getElementById(id).addEventListener('input', (e) => {
+['embed-brand-input', 'embed-accent-input', 'embed-whitelabel-input', 'embed-cta-text', 'embed-cta-url'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', (e) => {
     if (!isPro) {
       if (e.target.type === 'checkbox') e.target.checked = false;
-      openProModal();
+      else e.target.value = '';
+      openProModal(id.includes('cta') ? 'agency' : 'pro');
       return;
     }
     renderEmbedStudio();
   });
 });
 
-document.getElementById('nav-upgrade-btn').addEventListener('click', openProModal);
-document.getElementById('pricing-upgrade-btn').addEventListener('click', openProModal);
+document.getElementById('nav-upgrade-btn').addEventListener('click', () => openProModal('pro'));
+document.getElementById('pricing-upgrade-btn')?.addEventListener('click', () => openProModal('pro'));
+document.getElementById('pricing-agency-btn')?.addEventListener('click', () => openProModal('agency'));
+document.getElementById('modal-select-pro')?.addEventListener('click', () => selectCheckoutPlan('pro'));
+document.getElementById('modal-select-agency')?.addEventListener('click', () => selectCheckoutPlan('agency'));
 document.getElementById('close-modal-btn').addEventListener('click', closeProModal);
 
 document.getElementById('activate-key-btn').addEventListener('click', () => {
@@ -578,7 +626,11 @@ document.getElementById('stripe-checkout-btn').addEventListener('click', async (
   btn.disabled = true;
   statusEl.classList.remove('text-rose-600');
   try {
-    const resp = await fetch('/api/create-checkout-session', { method: 'POST' });
+    const resp = await fetch('/api/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: selectedCheckoutPlan }),
+    });
     const data = await resp.json();
     if (data.url) {
       window.location.href = data.url;
@@ -588,7 +640,7 @@ document.getElementById('stripe-checkout-btn').addEventListener('click', async (
   } catch (err) {
     statusEl.textContent = err?.message || 'Unable to start Stripe Checkout right now. Please try again.';
     statusEl.classList.add('text-rose-600');
-    btn.textContent = 'Pay $19 via Stripe Checkout';
+    selectCheckoutPlan(selectedCheckoutPlan);
     btn.disabled = false;
   }
 });

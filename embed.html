@@ -41,6 +41,8 @@
         </div>
 
         <div id="insight-box" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-xl p-3 leading-relaxed"></div>
+
+        <a id="cta-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden block w-full text-center py-2.5 px-4 rounded-xl text-white text-xs font-bold shadow-sm transition hover:opacity-95" style="background: var(--accent, #059669);"></a>
       </div>
     </div>
 
@@ -65,6 +67,8 @@
     const isWhiteLabel = params.get('whitelabel') === '1';
     const customBrand = params.get('brand');
     const customAccent = params.get('accent');
+    const ctaText = params.get('ctaText');
+    const ctaUrl = params.get('ctaUrl');
 
     if (customAccent && /^#[0-9a-fA-F]{6}$/.test(customAccent)) {
       document.documentElement.style.setProperty('--accent', customAccent);
@@ -75,6 +79,12 @@
     }
     if (isWhiteLabel) {
       document.getElementById('powered-by').classList.add('hidden');
+    }
+    if (ctaText && ctaUrl && /^https?:\/\//i.test(ctaUrl)) {
+      const ctaEl = document.getElementById('cta-btn');
+      ctaEl.textContent = ctaText;
+      ctaEl.href = ctaUrl;
+      ctaEl.classList.remove('hidden');
     }
 
     document.getElementById('widget-title').textContent = calc.name;
