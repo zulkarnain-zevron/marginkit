@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Embeddable Business Calculator Widgets (Notion, Webflow, WordPress) — MarginKit</title>
+  <meta name="description" content="Copy-paste responsive HTML iframe codes to embed 10 free business, SaaS, agency ROI, TikTok Shop, and creator profit calculators on Notion, Webflow, WordPress, or Ghost." />
+  <link rel="canonical" href="https://marginkit.io/templates.html" />
+  <meta property="og:title" content="Free Embeddable Business Calculator Gallery — MarginKit" />
+  <meta property="og:description" content="10 ready-to-paste calculator widgets for blogs, agencies, and Notion templates. Free forever, or $19–$49 once for white-label & lead-gen CTAs." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-extrabold">M</div>
+        <span class="font-bold text-slate-900">MarginKit</span>
+      </a>
+      <nav class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium text-slate-600">
+        <a href="/#calculators" class="hover:text-slate-900">All Calculators</a>
+        <a href="/compare.html" class="hidden sm:inline hover:text-slate-900">Compare Pricing</a>
+        <a href="/guides.html" class="hidden sm:inline hover:text-slate-900">Guides</a>
+        <a href="/#pricing" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">Get Pro — $19</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+    <section class="max-w-3xl space-y-3">
+      <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+        Notion • Webflow • WordPress • Ghost • Shopify
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Copy-Paste Embeddable Calculator Gallery
+      </h1>
+      <p class="text-slate-600 text-base sm:text-lg">
+        Turn blog posts, resource pages, and client proposals into interactive lead magnets. Every snippet below is responsive, zero-dependency, and free to embed — or unlock white-label branding &amp; custom lead-capture CTAs with a one-time $19–$49 pass.
+      </p>
+    </section>
+
+    <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+    <section class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1 max-w-xl">
+        <h2 class="text-xl font-bold">Need your own brand, colors &amp; "Book a Call" button inside?</h2>
+        <p class="text-sm text-slate-300">Remove the MarginKit badge, add custom lead-gen CTAs, and export branded client PDF/CSV proposals — one-time payment, unlimited views.</p>
+      </div>
+      <a href="/#pricing" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">
+        Compare Lifetime Plans →
+      </a>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+      <span>© 2026 MarginKit (marginkit.io)</span>
+      <div class="flex items-center gap-4">
+        <a href="/compare.html" class="hover:text-slate-900">Compare vs Outgrow/Calconic</a>
+        <a href="/guides.html" class="hover:text-slate-900">Guides</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script type="module">
+    import { CALCULATORS } from './calculators.js';
+    const grid = document.getElementById('gallery-grid');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    for (const calc of Object.values(CALCULATORS)) {
+      const embedUrl = `https://marginkit.io/embed.html?calc=${calc.id}`;
+      const snippet = `<iframe src="${embedUrl}" width="100%" height="520" style="border:0;border-radius:16px;overflow:hidden;" loading="lazy"></iframe>`;
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4';
+      card.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">${calc.category}</span>
+            <a href="/calculators/${calc.slug}.html" class="text-xs font-semibold text-slate-500 hover:text-emerald-700">Live Demo →</a>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">${calc.name}</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">${calc.description}</p>
+        </div>
+        <div class="space-y-2.5">
+          <textarea readonly rows="3" class="w-full p-2.5 text-[11px] font-mono bg-slate-900 text-slate-100 rounded-xl border border-slate-800">${snippet}</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button data-copy="${calc.id}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Copy Embed Code</button>
+            <a href="/?calc=${calc.id}#embed-studio" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">Customize (Pro)</a>
+          </div>
+        </div>
+      `;
+      card.querySelector('[data-copy]').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(snippet);
+          showToast(`Copied ${calc.shortName} embed code!`);
+        } catch {
+          showToast('Select the snippet and press Ctrl/Cmd+C');
+        }
+      });
+      grid.appendChild(card);
+    }
+  </script>
+</body>
+</html>
